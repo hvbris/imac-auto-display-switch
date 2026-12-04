@@ -6,7 +6,9 @@ A small macOS background service that turns the iMac's built-in screen **off** w
 
 ## Why
 
-On an iMac used with a single external monitor, the built-in screen is a second display you don't want: windows land on it, the cursor wanders onto it, and it draws power. macOS has no setting to switch it off automatically when an external display is attached, so this does it for you.
+The built-in display on M1 iMacs has a well-known weak point: over time, its flex (connection) cable can degrade, causing **flickering, black lines or black bars** across the screen. Replacing the display is expensive, often a large share of what the iMac itself is worth. Plugging in an external monitor is far more economical, and the rest of the iMac keeps working perfectly.
+
+The catch is that macOS still treats the failing built-in screen as a second display. Windows open on it, the cursor wanders onto it, and the flicker stays in view. macOS has no setting to switch the built-in screen off automatically when an external monitor is connected, so this does it for you, and turns it back on when you unplug the monitor so the iMac is never left without a screen.
 
 ## How it works
 
