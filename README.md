@@ -1,8 +1,8 @@
-# iMac Auto Display Switch
+# iMac Auto Display Switch (Apple Silicon / M1)
+
+> **Made for iMacs with Apple Silicon (M1).** It was built and tested on an **iMac M1 (24-inch)** with one external monitor. Intel iMacs and other Macs are not supported or tested. See [Compatibility](#compatibility).
 
 A small macOS background service that turns the iMac's built-in screen **off** when an external monitor is connected, and turns it back **on** when the monitor is unplugged. No clicking through System Settings, no third-party app.
-
-Built and tested on an **iMac M1 (24-inch)** with one external monitor.
 
 ## Why
 
@@ -43,9 +43,19 @@ Final log from a full unplug and replug cycle:
 19:52:29 External display detected -> disabling built-in display
 ```
 
+## Compatibility
+
+| | |
+|---|---|
+| **Supported** | iMac with Apple Silicon (M1), tested on the iMac M1 24-inch |
+| **Likely to work, untested** | Newer Apple Silicon iMacs (M3, M4) |
+| **Not supported** | Intel iMacs and other Macs |
+
+The fixes for the phantom "virtual" display and the stale display list were found on an Apple Silicon iMac. Other Macs may behave differently when the built-in screen is switched off.
+
 ## Install
 
-Requires macOS on Apple Silicon and `/usr/bin/python3` (macOS offers to install the Command Line Developer Tools the first time you run it).
+Requires an **iMac with Apple Silicon (M1)** and `/usr/bin/python3` (macOS offers to install the Command Line Developer Tools the first time you run it).
 
 ```bash
 git clone https://github.com/hvbris/imac-auto-display-switch.git
