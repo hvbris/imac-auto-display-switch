@@ -1,6 +1,6 @@
-# iMac Auto Display Switch (Apple Silicon / M1)
+# iMac Auto Display Switch (Apple Silicon)
 
-> **Made for iMacs with Apple Silicon (M1).** It was built and tested on an **iMac M1 (24-inch)** with one external monitor. Intel iMacs and other Macs are not supported or tested. See [Compatibility](#compatibility).
+> **Made for iMacs with Apple Silicon.** It was built and tested on an **iMac M1 (24-inch)** with one external monitor. Intel iMacs and other Macs are not supported or tested. See [Compatibility](#compatibility).
 
 A small macOS background service that turns the iMac's built-in screen **off** when an external monitor is connected, and turns it back **on** when the monitor is unplugged. No clicking through System Settings, no third-party app.
 
