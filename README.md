@@ -125,6 +125,12 @@ To make it lighter, raise `POLL_SECONDS` in `auto_display_switch.py` (for exampl
 - Tested with one external monitor. Multiple monitors should work (any trusted one keeps the iMac screen off) but haven't been tested.
 - Checking every 2 seconds means switching takes 2 to 4 seconds.
 
+## Support
+
+If this saved your iMac from the repair shop, you can buy me a coffee:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-daev-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daev)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
