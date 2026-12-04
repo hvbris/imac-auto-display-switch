@@ -14,6 +14,16 @@ if [[ "$(uname)" != "Darwin" ]]; then
     exit 1
 fi
 
+# The background service runs /usr/bin/python3, which needs Apple's
+# Command Line Developer Tools. Check now so it can't fail silently later.
+if ! /usr/bin/python3 -c "pass" >/dev/null 2>&1; then
+    echo ""
+    echo "Python isn't ready yet."
+    echo "If a window asks to install the Command Line Developer Tools, click Install."
+    echo "When it finishes, run this installer again."
+    exit 1
+fi
+
 mkdir -p "$SCRIPT_DIR" "$HOME/Library/LaunchAgents"
 cp "$HERE/auto_display_switch.py" "$SCRIPT_PATH"
 chmod 755 "$SCRIPT_PATH"
@@ -48,5 +58,7 @@ plutil -lint "$PLIST_PATH" >/dev/null
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST_PATH"
 
-echo "Installed. Log: $LOG_PATH"
-echo "Plug in your external monitor once while the iMac screen is on so it gets trusted."
+echo ""
+echo "Installed! Auto Display Switch is now running and will start every time you log in."
+echo "If your external monitor is already connected, the iMac screen will turn off in a few seconds."
+echo "Activity log: $LOG_PATH"

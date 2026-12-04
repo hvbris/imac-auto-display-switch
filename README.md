@@ -70,29 +70,94 @@ The fixes for the phantom "virtual" display and the stale display list were foun
 
 ## Install
 
-Requires an **iMac with Apple Silicon (M1)** and `/usr/bin/python3` (macOS offers to install the Command Line Developer Tools the first time you run it).
+No coding needed. It takes about 5 minutes, and you'll copy and paste three short commands.
 
-```bash
-git clone https://github.com/hvbris/imac-auto-display-switch.git
-cd imac-auto-display-switch
-./install.sh
+**Before you start:** you need an **iMac with Apple Silicon (M1)** and an external monitor. Connect the monitor now and make sure it's working, so you can still see your screen if the iMac display is hard to read.
+
+### Step 1: Download
+
+1. Go to the top of this page, click the green **Code** button, then click **Download ZIP**.
+2. Open your **Downloads** folder. If you see a file called `imac-auto-display-switch-main.zip`, double-click it to unzip it.
+3. You should now have a folder called **`imac-auto-display-switch-main`** in Downloads. Leave it there.
+
+### Step 2: Open Terminal
+
+Terminal is a built-in Mac app for typing commands.
+
+1. Press **Command (⌘) + Space** to open Spotlight.
+2. Type **Terminal** and press **Return**.
+
+A window with a blinking cursor opens.
+
+### Step 3: Make sure Python is ready
+
+Copy this line, paste it into Terminal with **⌘ + V**, and press **Return**:
+
+```
+python3 --version
 ```
 
-This copies the script to `~/Scripts/`, writes a LaunchAgent to `~/Library/LaunchAgents/`, and starts it.
+- **If it shows something like `Python 3.9.6`,** you're ready. Go to Step 4.
+- **If a window asks to install the "Command Line Developer Tools",** click **Install** and wait for it to finish (usually 5–15 minutes). Then run the line above again.
 
-**The first time** a monitor is connected, the iMac screen stays on for a few seconds while its fingerprint is recorded, then switches off. After that, switching takes about 3 seconds.
+### Step 4: Install
 
-## Use
+Copy this line, paste it into Terminal, and press **Return**:
+
+```
+bash ~/Downloads/imac-auto-display-switch-main/install.sh
+```
+
+- If macOS asks whether **Terminal** can access your **Downloads** folder, click **Allow**.
+- If you see a notification saying **"Background Items Added"**, that's expected. Leave it on.
+
+When it says **"Installed!"**, you're done. You can close Terminal and delete the downloaded folder.
+
+### Step 5: Try it
+
+Within a few seconds, the iMac screen should turn off and the external monitor should show your desktop. Then:
+
+1. **Unplug the monitor cable.** After about 3 seconds, the iMac screen turns back on.
+2. **Plug it back in.** After about 3 seconds, the iMac screen turns off again.
+
+That's it. It now runs in the background and starts by itself every time you log in.
+
+> **First time with a new monitor:** the iMac screen may stay on for a few extra seconds while the tool learns the monitor. This only happens once per monitor.
+
+### If something goes wrong
+
+- **Stuck with a black screen?** Press **⌘ + Shift + Q**, then **Return**. This logs you out and always brings the iMac screen back.
+- **Nothing happens when you plug or unplug?** Open Terminal and paste this to see what the tool is doing:
+  ```
+  cat /tmp/autodisplayswitch.log
+  ```
+  You can share the result in an [issue](https://github.com/hvbris/imac-auto-display-switch/issues) and I'll take a look.
+
+## Uninstall
+
+Open Terminal, paste these two lines one at a time, and press **Return** after each:
+
+```
+launchctl bootout gui/$(id -u)/com.dave.autodisplayswitch
+```
+```
+rm -f ~/Library/LaunchAgents/com.dave.autodisplayswitch.plist ~/Scripts/auto_display_switch.py ~/.config/auto_display_switch.json
+```
+
+Then log out and back in to make sure the iMac screen is on.
+
+## Commands for advanced users
 
 | Task | Command |
 |---|---|
 | See what it's doing | `cat /tmp/autodisplayswitch.log` |
 | Check it's running | `launchctl list \| grep autodisplay` |
 | Restart it | `launchctl kickstart -k gui/$(id -u)/com.dave.autodisplayswitch` |
-| Stop it | `launchctl bootout gui/$(id -u)/com.dave.autodisplayswitch` |
-| Remove it | `./uninstall.sh` |
+| Stop it (until next login) | `launchctl bootout gui/$(id -u)/com.dave.autodisplayswitch` |
 
-If you're ever left with a dark screen, press **Cmd-Shift-Q**, then **Return**, to log out. That restores the built-in screen.
+Prefer git? `git clone https://github.com/hvbris/imac-auto-display-switch.git && cd imac-auto-display-switch && ./install.sh`
+
+The installer copies the script to `~/Scripts/`, writes a LaunchAgent to `~/Library/LaunchAgents/`, and starts it.
 
 ## Resource usage
 
