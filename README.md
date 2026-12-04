@@ -1,12 +1,25 @@
-# iMac Auto Display Switch (Apple Silicon)
+# Auto Display Switch for iMac (Apple Silicon)
 
 > **Made for iMacs with Apple Silicon.** It was built and tested on an **iMac M1 (24-inch)** with one external monitor. Intel iMacs and other Macs are not supported or tested. See [Compatibility](#compatibility).
+>
+> *Not affiliated with or endorsed by Apple Inc. Provided as-is, without warranty. Use at your own risk.*
 
 A small macOS background service that turns the iMac's built-in screen **off** when an external monitor is connected, and turns it back **on** when the monitor is unplugged. No clicking through System Settings, no third-party app.
 
 ## Why
 
-The built-in display on M1 iMacs has a well-known weak point: over time, its flex (connection) cable can degrade, causing **flickering, black lines or black bars** across the screen. Replacing the display is expensive, often a large share of what the iMac itself is worth. Plugging in an external monitor is far more economical, and the rest of the iMac keeps working perfectly.
+My M1 iMac's built-in display developed **flickering and black horizontal lines**. Many other owners of the 24-inch M1 iMac have reported the same thing, often starting around two years after purchase. Some repair technicians and owners attribute it to a display cable wearing over time, though Apple hasn't published an official cause. The usual fix is a full display replacement, which owners report being quoted several hundred US dollars for. Plugging in an external monitor is far more economical, and the rest of the iMac keeps working normally.
+
+Reports of the issue:
+
+- Apple Support Community: [Persistent horizontal lines appear on iMac screen](https://discussions.apple.com/thread/255220596) (the main thread, with hundreds of replies)
+- Apple Support Community: [Horizontal Lines on Screen of iMac, 24", 2021](https://discussions.apple.com/thread/255742360)
+- Apple Support Community: [Persistent horizontal lines and other issues on iMac M1 display](https://discussions.apple.com/thread/255992306)
+- Apple Support Community: [M1 iMac Screen Flickering – A Persistent Issue with No Clear Solution](https://discussions.apple.com/thread/255994372)
+- MacRumors: [M1 iMac Owners Complain About Horizontal Lines Appearing on Screen](https://www.macrumors.com/2024/10/01/m1-imac-horizontal-lines-issue) (also notes complaints on the MacRumors Forums, Reddit and iFixit Answers)
+- TechRadar: [Recall or free repair? Apple M1 iMac users complain of screen fault](https://techradar.com/computing/macs/recall-or-free-repair-apple-m1-imac-users-complain-of-screen-fault-but-claim-apple-is-refusing-to-take-responsibility)
+- Tom's Hardware: [Apple Silicon iMacs appear to suffer from screen deterioration after two years](https://www.tomshardware.com/software/macos/apple-silicon-imacs-appear-to-suffer-from-screen-deterioration-after-two-years-flood-of-user-complaints-hit-apple-community-forums)
+- iFixit Answers: [Horizontal lines over iMac 24 screen](https://www.ifixit.com/Answers/View/805617)
 
 The catch is that macOS still treats the failing built-in screen as a second display. Windows open on it, the cursor wanders onto it, and the flicker stays in view. macOS has no setting to switch the built-in screen off automatically when an external monitor is connected, so this does it for you, and turns it back on when you unplug the monitor so the iMac is never left without a screen.
 
@@ -115,3 +128,9 @@ To make it lighter, raise `POLL_SECONDS` in `auto_display_switch.py` (for exampl
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+This is an independent project and is not affiliated with, sponsored by or endorsed by Apple Inc. iMac, Mac, macOS and Apple Silicon are trademarks of Apple Inc., registered in the U.S. and other countries, and are used here only to describe the hardware and software this tool works with.
+
+The software is provided as-is, without warranty of any kind. It relies on an undocumented macOS API and changes your display configuration. Use it at your own risk.
