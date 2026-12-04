@@ -1,0 +1,80 @@
+# iMac Auto Display Switch
+
+A small macOS background service that turns the iMac's built-in screen **off** when an external monitor is connected, and turns it back **on** when the monitor is unplugged. No clicking through System Settings, no third-party app.
+
+Built and tested on an **iMac M1 (24-inch)** with one external monitor.
+
+## Why
+
+On an iMac used with a single external monitor, the built-in screen is a second display you don't want: windows land on it, the cursor wanders onto it, and it draws power. macOS has no setting to switch it off automatically when an external display is attached, so this does it for you.
+
+## How it works
+
+- A Python watcher runs at login as a **launchd LaunchAgent** and checks the connected displays every 2 seconds.
+- Displays are read through **CoreGraphics** (`CGGetOnlineDisplayList`, `CGGetActiveDisplayList`, `CGDisplayIsBuiltin`) using `ctypes`, with no third-party Python packages.
+- The built-in screen is switched with `CGSConfigureDisplayEnabled` from Apple's private **SkyLight** framework, applied for the login session (`kCGConfigureForSession`), so logging out always restores it.
+- External monitors are recognized by a **hardware fingerprint** (vendor, model and serial number), because macOS display IDs change every time a cable is replugged.
+- A state change must hold for **two checks in a row** before the script acts, so a monitor flickering while it wakes up doesn't make the screen flip back and forth.
+
+## Problems solved along the way
+
+The first version worked when run by hand but failed as a background service. Logging what macOS actually reported uncovered three issues:
+
+1. **The change undid itself.** The original script applied the change with `kCGConfigureForAppOnly`, which reverts as soon as the process exits. Switching to `kCGConfigureForSession` made it stick.
+
+2. **A phantom display replaced the unplugged monitor.** With the built-in screen off and the cable pulled, macOS doesn't leave zero displays. It inserts a stand-in display, so the script still thought a monitor was connected and never turned the iMac back on. Its fingerprint decodes to the ASCII text `unkn` / `virt`:
+
+   ```
+   Externals: [12(fp=1970170734-1986622068-0, trusted=False, ...)] | builtin_active=False
+   ```
+
+   **Fix:** an external display is only *trusted* once it has been seen while the built-in screen was on. A display that only appears after the iMac screen is off never qualifies. Trusted fingerprints are saved to `~/.config/auto_display_switch.json`.
+
+3. **A long-running process got a stale view of the displays.** After the screen configuration changed, the watcher kept reporting the old display list even minutes after a monitor was reconnected, while a freshly started process saw the monitor immediately. Running a CoreFoundation event loop didn't help.
+
+   **Fix:** the watcher never calls CoreGraphics itself. Every check (`--query`) and every switch (`--set`) runs in a short-lived child process, which always gets an accurate picture. The watcher only keeps state and makes decisions.
+
+Final log from a full unplug and replug cycle:
+
+```
+19:47:50 Externals: [12(virtual, trusted=False)] | builtin_active=False | external_present=False
+19:47:53 No real external display -> enabling built-in display
+19:52:26 Externals: [2(fp=7789-23741-626358, trusted=True)] | builtin_active=True | external_present=True
+19:52:29 External display detected -> disabling built-in display
+```
+
+## Install
+
+Requires macOS on Apple Silicon and `/usr/bin/python3` (macOS offers to install the Command Line Developer Tools the first time you run it).
+
+```bash
+git clone https://github.com/hvbris/imac-auto-display-switch.git
+cd imac-auto-display-switch
+./install.sh
+```
+
+This copies the script to `~/Scripts/`, writes a LaunchAgent to `~/Library/LaunchAgents/`, and starts it.
+
+**The first time** a monitor is connected, the iMac screen stays on for a few seconds while its fingerprint is recorded, then switches off. After that, switching takes about 3 seconds.
+
+## Use
+
+| Task | Command |
+|---|---|
+| See what it's doing | `cat /tmp/autodisplayswitch.log` |
+| Check it's running | `launchctl list \| grep autodisplay` |
+| Restart it | `launchctl kickstart -k gui/$(id -u)/com.dave.autodisplayswitch` |
+| Stop it | `launchctl bootout gui/$(id -u)/com.dave.autodisplayswitch` |
+| Remove it | `./uninstall.sh` |
+
+If you're ever left with a dark screen, press **Cmd-Shift-Q**, then **Return**, to log out. That restores the built-in screen.
+
+## Limitations
+
+- `CGSConfigureDisplayEnabled` is a **private Apple API**. It works on the macOS version this was tested on, but a future update could change or remove it.
+- Tested with one external monitor. Multiple monitors should work (any trusted one keeps the iMac screen off) but haven't been tested.
+- Checking every 2 seconds means switching takes 2 to 4 seconds.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
