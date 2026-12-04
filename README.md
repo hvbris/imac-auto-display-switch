@@ -79,6 +79,31 @@ This copies the script to `~/Scripts/`, writes a LaunchAgent to `~/Library/Launc
 
 If you're ever left with a dark screen, press **Cmd-Shift-Q**, then **Return**, to log out. That restores the built-in screen.
 
+## Resource usage
+
+Measured on an iMac M1 (24-inch) with `top` while the watcher was running:
+
+| Process | CPU | Memory |
+|---|---|---|
+| Watcher (long-running) | 0.0% | ~7 MB |
+
+The watcher spends almost all of its time asleep between checks. Each check, every 2 seconds, runs in a short-lived child process that finishes in a fraction of a second, too quickly to show up in `top`. Those checks make up most of the real cost, estimated at:
+
+- **CPU:** roughly 30–60 ms per check, so about 2–3% of one core on average, or about 0.3% of the M1's 8 cores combined.
+- **Memory:** about 15 MB per check, freed within a fraction of a second.
+- **Energy:** a small, steady cost from waking every 2 seconds. On a plugged-in iMac this is negligible.
+- **Disk:** a log line only when the display setup changes, plus a heartbeat every 5 minutes.
+
+To check it on your own Mac:
+
+```bash
+top -l 2 -stats pid,command,cpu,mem | grep -i python
+```
+
+For a figure that includes the brief check processes, open **Activity Monitor → Energy** and look at Python's **Avg Energy Impact**, which averages over the last 8 hours.
+
+To make it lighter, raise `POLL_SECONDS` in `auto_display_switch.py` (for example to `5`). That cuts CPU use and wakeups by about 60%, but switching then takes 5–10 seconds instead of 2–4.
+
 ## Limitations
 
 - `CGSConfigureDisplayEnabled` is a **private Apple API**. It works on the macOS version this was tested on, but a future update could change or remove it.
